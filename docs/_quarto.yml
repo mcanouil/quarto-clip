@@ -1,0 +1,150 @@
+project:
+  type: atelier
+  # Generates changelog.qmd from CHANGELOG.md, _atelier-version.yml and, in an
+  # extension repository, _variables.yml from the extension manifest, and
+  # removes all of them afterwards.
+  # Quarto starts a script with no known extension as a program, and Windows
+  # cannot start a .sh file as a program. The bash prefix makes Quarto start
+  # bash on every platform. On Windows, bash is Git Bash. The scripts live in
+  # _scripts/, whose leading underscore keeps Quarto from treating it as
+  # content.
+  pre-render: bash ./_scripts/pre-render.sh
+  post-render: bash ./_scripts/post-render.sh
+
+website:
+  title: "Clip"
+  description: "Embed short, silent, accessible video clips in Quarto, with a cover image for formats without video."
+  site-url: &site-url https://m.canouil.dev/quarto-clip
+  repo-url: https://github.com/mcanouil/quarto-clip
+  # The Quarto project root is `docs/`, so without this every edit and issue
+  # link points at a path one level up from the page it was built for.
+  repo-subdir: docs
+  # The card is declared inside `open-graph` and `twitter-card`, not as
+  # `website.image`. Quarto harvests the first image on the page when nothing
+  # inside these blocks names one, and that harvest beats `website.image`: a
+  # page whose first inline image is a data URI then serves that data URI as
+  # `og:image`. Declaring it here is what wins.
+  # The path is project-relative, which Quarto turns into
+  # `<site-url>/assets/social/og-image.png` and measures to fill the image width
+  # and height tags. An absolute URL would emit neither: Quarto returns no size
+  # for one, then writes that over whatever the configuration set.
+  # _scripts/pre-render.sh caches GitHub's card; see assets/social/README.md.
+  open-graph:
+    image: assets/social/og-image.png
+    image-alt: "GitHub's repository card for mcanouil/quarto-clip: the repository name and its one-line description beside the owner's avatar, over the contributor, issue, star, and fork counts."
+  twitter-card:
+    image: assets/social/og-image.png
+    image-alt: "GitHub's repository card for mcanouil/quarto-clip: the repository name and its one-line description beside the owner's avatar, over the contributor, issue, star, and fork counts."
+  page-navigation: true
+  # atelier defaults search to an overlay button in the navbar. With no navbar
+  # the search belongs in the sidebar, as a field rather than a button.
+  search:
+    location: sidebar
+    type: textbox
+  # Book-like layout: a docked sidebar carries the navigation and the search,
+  # and there is no navbar. The gitlink widget replaces the sidebar tool
+  # pointing at #gitlink-widget, and atelier themes the docked sidebar from the
+  # same tokens as the navbar it replaces.
+  navbar: false
+  sidebar:
+    # `background` and `foreground` are left out: atelier repaints a docked
+    # sidebar from the chrome palette, so neither has any effect on it.
+    style: docked
+    search: true
+    pinned: true
+    align: center
+    collapse-level: 2
+    tools:
+      - href: "#gitlink-widget"
+        text: "GitHub"
+        icon: github
+    # Plain labels, no icons: Quarto expands no shortcode in a sidebar item's
+    # text, and the raw web component leaks out of the sidebar into the
+    # breadcrumbs, which reuse the same string.
+    contents:
+      - href: index.qmd
+        text: "Home"
+      - href: reference.qmd
+        text: "Reference"
+      - href: accessibility.qmd
+        text: "Accessibility"
+      - href: formats.qmd
+        text: "Formats"
+      - href: sidecar.qmd
+        text: "Sidecar file"
+      - href: limitations.qmd
+        text: "Limitations"
+      - text: "---"
+      - href: changelog.qmd
+        text: "Changelog"
+  page-footer:
+    left: |
+      Powered by [{{< iconify simple-icons:quarto aria-hidden='true' >}} Quarto](https://quarto.org).
+    center: |
+      &copy; []{#current-year} [Mickaël Canouil](https://mickael.canouil.fr). [{{< iconify octicon:heart-fill-16 aria-hidden='true' >}} Sponsor](https://github.com/sponsors/mcanouil?o=esb).
+    right: |
+      Licence: [MIT](https://github.com/mcanouil/quarto-clip?tab=MIT-1-ov-file#readme).
+
+extensions:
+  # Quarto keeps the `website` block out of the metadata it hands to Lua
+  # filters, so the social-metadata filter cannot read `website.site-url` to
+  # build `og:url` and the canonical link. The anchor above republishes the same
+  # scalar here, without a second copy of the string.
+  atelier:
+    site-url: *site-url
+    # No `theme-color`: the filter falls back to the brand background of each
+    # mode, which is the colour the page is actually painted with.
+  gitlink:
+    # Widget only: the platform and repository come from `website.repo-url`, and
+    # in-text reference rewriting stays off so prose is left alone.
+    enabled: false
+    widget:
+      enabled: true
+      extra-links:
+        - text: "Ideas"
+          href: "/discussions/categories/ideas"
+          icon: discussion
+        - text: "Q&A"
+          href: "/discussions/categories/q-a"
+          icon: question
+      sponsor: "mcanouil"
+      # There is no navbar; the widget sits in the docked sidebar instead, so
+      # there are no navbar tools to restyle.
+      style-navbar-tools: false
+  code-window:
+    style: "macos"
+    # Atelier frames every code block in a window and shows its language once in
+    # the title bar; a block's `filename=` names the window. Set
+    # `auto-filename: false` here to frame only the blocks that have a filename.
+  # Turns each accessibility warning of a clip into an error.
+  clip:
+    strict: true
+
+# Sets `extensions.atelier.version`, the version atelier shows beside the site
+# title. _scripts/pre-render.sh writes the file from the extension manifest or
+# from CITATION.cff, and _scripts/post-render.sh removes it. Quarto re-reads the
+# configuration after pre-render, and a missing file is skipped, so a render
+# with no version source still works.
+metadata-files:
+  - _atelier-version.yml
+  # Icons and the manifest, which only an extension site has.
+  - _icons.yml
+
+# The preset and any colours live in _brand.yml, which the scaffold writes
+# beside this file.
+brand: _brand.yml
+
+format:
+  # Configure the extension format by name. Declaring `html` would replace
+  # `atelier-html` rather than configure it, silently dropping the theme, the
+  # bundled scripts, and the social-metadata filter.
+  atelier-html:
+    # assets/theme.scss stays last, so a repository can still override an accent.
+    # The terminal preset is dark in both bundles, so both lists are needed.
+    theme:
+      light:
+        - brand
+        - assets/theme.scss
+      dark:
+        - brand
+        - assets/theme.scss

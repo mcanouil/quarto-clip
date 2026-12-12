@@ -1,0 +1,130 @@
+---
+title: "Clip"
+subtitle: "Embed short, silent, accessible video clips in Quarto, with a cover image for formats without video."
+description: "A Quarto shortcode for short screencasts: native video controls, a text alternative, no motion when the reader asks for less, and a cover image in PDF, Word and PowerPoint."
+authors:
+  - name: "Mickaël Canouil"
+    orcid: "0000-0002-3396-4549"
+    url: "https://mickael.canouil.fr"
+page-layout: full
+title-block-style: none
+toc: false
+anchor-sections: false
+lightbox: auto
+---
+
+::: {.atelier-landing}
+
+::: {.atelier-hero .centred .gradient .glow}
+
+::: {.atelier-hero-text}
+
+[Quarto shortcode]{.atelier-eyebrow}
+
+# Clip
+
+[Embed short, silent, accessible video clips in Quarto, with a cover image for formats without video.]{.atelier-lead}
+
+::: {.atelier-actions}
+
+[Get started](#quick-start){.btn .btn-primary .btn-lg}
+[Read the reference](reference.qmd){.btn .btn-outline-primary .btn-lg}
+
+:::
+
+::: {.panel-tabset}
+
+## Terminal
+
+```{.bash filename="Terminal"}
+quarto add {{< var extension.reference >}}
+```
+
+This will install the extension under the `_extensions` subdirectory.
+If you are using version control, you will want to check in this directory.
+
+## Quarto Wizard
+
+Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wizard):
+
+::: {.btn-group role="group" aria-label="Quarto Wizard installer options"}
+
+[Visual Studio Code](vscode://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in Visual Studio Code using the Quarto Wizard extension."}
+[Positron](positron://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in Positron using the Quarto Wizard extension."}
+[VSCodium](vscodium://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in VSCodium using the Quarto Wizard extension."}
+
+:::
+
+:::
+
+:::
+
+:::
+
+A short screencast often shows a step better than a paragraph of text.
+A raw `<video>` element in a page has no text alternative, can move without a way to stop it, and disappears from a PDF or a Word file.
+The `clip` shortcode writes the video with its native controls and a short name for screen readers.
+It starts a clip on its own only when the reader allows motion, and it puts the cover image in its place in every format that cannot play a video.
+
+## Quick start
+
+Put the MP4 file and its cover image next to your page, then write the shortcode in a paragraph of its own:
+
+```{.markdown filename="page.qmd"}
+{{{< clip survey.mp4 poster=survey.png aria-label="A reader opens the By source tab of a survey results page." autoplay loop >}}}
+```
+
+The result is the clip below.
+This site recorded it with [shashin](https://m.canouil.dev/shashin/), and the short name and the description come from the [sidecar file](sidecar.qmd) next to the clip.
+
+{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png figcaption="A reader opens the By source tab, then the Method note." autoplay loop >}}
+
+The clip plays by itself and loops, without sound, only when your system does not ask for reduced motion.
+Use the controls, or select the clip and press Space, to pause it.
+
+## See it in each format
+
+The same page, rendered to four formats, holds one clip with a cover image and a link to the clip online.
+HTML plays the clip, and the other formats show the cover image with the short name as its alternative text.
+
+::: {.panel-tabset}
+
+## HTML
+
+{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png loop >}}
+
+## Typst
+
+![Typst PDF](assets/gallery/formats-typst-1.png){group="typst" fig-alt="A PDF page with the heading Reading the results, the cover image of the clip under it, and the figcaption line under the image." width="935" height="1005" loading="lazy"}
+
+## Word
+
+![Word](assets/gallery/formats-docx-1.png){group="docx" fig-alt="A Word page with the title Survey results, the cover image of the clip, and the figcaption line under it." width="935" height="487" loading="lazy"}
+
+## PowerPoint
+
+![PowerPoint](assets/gallery/formats-pptx-2.png){group="pptx" fig-alt="A slide with the heading and the figcaption line on the left, the cover image on the right, and the short name of the clip as a visible caption under the image." width="1100" height="619" loading="lazy"}
+
+:::
+
+In PowerPoint, the short name also shows as a visible caption under the image, [because of how Pandoc writes pictures](formats.qmd#powerpoint).
+
+## Where it works
+
+HTML formats that run JavaScript
+: HTML pages, websites and Reveal.js decks get a `<video>` element with its controls, its text tracks, and the description and transcript under it.
+
+Every other format
+: Typst, LaTeX, Word, PowerPoint and the other formats get the cover image, linked to `href` when you give it.
+
+## Links
+
+- [Reference](reference.qmd) for every option.
+- [Accessibility](accessibility.qmd) for the text alternative, the motion rules and the warnings.
+- [Formats](formats.qmd) for the output of each format.
+- [Sidecar file](sidecar.qmd) for the text that can live next to the clip.
+- [Limitations](limitations.qmd) for what the extension cannot do.
+- [Changelog](changelog.qmd) for what each release changed.
+- [Source and issues](https://github.com/mcanouil/quarto-clip) on GitHub.
+
+:::

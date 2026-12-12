@@ -1,0 +1,35 @@
+---
+title: "Survey results"
+format:
+  html:
+    theme: cosmo
+    toc: false
+---
+
+The survey ran for four weeks and collected 412 answers.
+
+::: {.panel-tabset}
+
+## Summary
+
+Most readers open the documentation from a search engine.
+Two readers out of three read only one page per visit.
+
+## By source
+
+| Source | Share |
+| --- | --- |
+| Search engine | 58% |
+| Link in a README | 27% |
+| Direct visit | 15% |
+
+:::
+
+::: {.callout-note collapse="true"}
+
+## Method
+
+The survey asked one question on each page of the site.
+Each reader could answer once.
+
+:::

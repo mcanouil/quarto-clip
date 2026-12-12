@@ -1,0 +1,44 @@
+---
+title: "Clip in formats without video"
+keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: "A clip is its cover image, with the short name as alternative text, linked to href, in each format without video."
+        check: 'test "$EXTENSION_TEST_FORMAT" != pptx || unzip -p "$EXTENSION_TEST_OUTPUT" "ppt/slides/slide*.xml" | grep -q "hlinkClick"'
+    typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - - '#link\("https://example\.com/demo\.mp4"\)\[#box\(image\("\.\./fixtures/ok\.png", alt: "A blue square on a white page\."\)\)\]'
+          - 'The demo clip\.'
+          - '#link\("https://example\.com/bare\.mp4"\)\[A clip with no cover image\.\]'
+        - []
+      printsMessage:
+        level: WARN
+        regex: 'has no cover image'
+    latex:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '\\href\{https://example\.com/demo\.mp4\}\{\\pandocbounded\{\\includegraphics\[keepaspectratio,alt=\{A\s+blue\s+square\s+on\s+a\s+white\s+page\.\}\]\{\.\./fixtures/ok\.png\}\}\}'
+          - '\\href\{https://example\.com/bare\.mp4\}\{A clip with no cover image\.\}'
+          - 'The demo clip\.'
+        - []
+    docx:
+      noErrors: true
+      ensureDocxRegexMatches:
+        - - 'descr="A blue square on a white page\."'
+          - '<w:hyperlink '
+          - 'The demo clip\.'
+        - []
+    pptx:
+      noErrors: true
+---
+
+## A linked clip
+
+{{< clip src=../fixtures/ok.mp4 poster=../fixtures/ok.png aria-label="A blue square on a white page." href="https://example.com/demo.mp4" figcaption="The demo clip." muted >}}
+
+## A clip with no cover image
+
+{{< clip src=../fixtures/ok.mp4 aria-label="A clip with no cover image." href="https://example.com/bare.mp4" muted >}}

@@ -1,0 +1,82 @@
+---
+title: "Sidecar file"
+subtitle: "Keep the text of a clip next to the clip."
+description: "The JSON sidecar file that gives a clip its short name, description and transcript, and how this site records its clips and cover images with shashin."
+---
+
+A clip often appears on more than one page.
+A sidecar file keeps its text in one place, next to the clip, so each page can use a short call.
+
+## File
+
+The sidecar file has the name of the clip file, with `.json` in place of the extension of the video.
+For `media/demo.mp4`, it is `media/demo.json`.
+
+```{.json filename="media/demo.json"}
+{
+  "aria-label": "A reader opens the By source tab of a survey results page.",
+  "description": "The reader selects the By source tab, and a table of three sources appears.",
+  "transcript": "media/demo.md",
+  "duration": 6.4
+}
+```
+
+| Key | Value | Description |
+| --- | --- | --- |
+| `aria-label` | Text | The short name of the clip. |
+| `description` | Text | The longer description, in a closed `<details>` element under the clip. |
+| `transcript` | Path or text | The transcript, with the same rules as the `transcript` option. A path starts from the folder of the page, not from the folder of the sidecar file. |
+| `duration` | Seconds | The length of the clip. The extension reads it, and no output uses it yet. |
+
+: Keys of the sidecar file. {.striped .hover tbl-colwidths="[15,15,70]"}
+
+The extension ignores other keys.
+A file that is not valid JSON, or that holds a list in place of an object, is an error.
+
+## Precedence
+
+An option of the shortcode wins over the sidecar file.
+The extension reads a key of the sidecar file only when the matching option is empty.
+With this file, the call below takes its short name and its description from the sidecar file, and its transcript from the shortcode:
+
+```markdown
+{{{< clip media/demo.mp4 poster=media/demo.png transcript="Open the By source tab." loop >}}}
+```
+
+## Recording clips with shashin
+
+[shashin](https://m.canouil.dev/shashin/) records a page of a site as an MP4 clip, from a YAML manifest.
+A clip from shashin lasts 15 seconds at most, weighs 2 MB at most, and has no sound, which fits the `clip` shortcode.
+
+This site makes its clip and its cover image with two shots of the same page, at the same size.
+The `video` shot records the clip, and the `html` shot takes the first frame as the cover image:
+
+```{.yaml filename="docs/shashin.yml"}
+shots:
+  - name: survey-clip
+    source: _output/screencast.html
+    kind: video
+    viewport: {width: 960, height: 540}
+    steps:
+      - wait: 800
+      - click: "#tabset-1-2-tab"
+      - wait: 1500
+      - click: ".callout-header"
+      - wait: 2000
+      - click: "#tabset-1-1-tab"
+      - wait: 1500
+  - name: survey-poster
+    source: _output/screencast.html
+    kind: html
+    viewport: {width: 960, height: 540}
+```
+
+The shots write `survey-clip.mp4` and `survey-poster.png` to `docs/assets/gallery/`.
+The sidecar file `survey-clip.json` sits in the same folder, so each page of the site uses the clip with no text in the call:
+
+```markdown
+{{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png loop >}}}
+```
+
+The `click` steps use the identifiers that Quarto gives to a tabset and the class of a callout header.
+After a change to the page, render it and make sure that each selector still matches.

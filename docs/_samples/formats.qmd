@@ -1,0 +1,16 @@
+---
+title: "Survey results"
+format:
+  typst:
+    output-file: formats-typst.pdf
+  docx:
+    output-file: formats-docx.docx
+  pptx:
+    output-file: formats-pptx.pptx
+---
+
+## Reading the results
+
+The clip shows how to open each tab of the results page.
+
+{{< clip media/survey.mp4 poster=media/survey.png aria-label="A reader opens the By source tab of the survey results, then the Method note." href="https://m.canouil.dev/quarto-clip/" figcaption="Watch the clip online: open the By source tab, then the Method note." loop width=60% >}}

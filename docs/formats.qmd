@@ -1,0 +1,99 @@
+---
+title: "Formats"
+subtitle: "What a clip becomes in each output format."
+description: "The video output of HTML pages, websites, Reveal.js decks and embed-resources, and the cover image output of Typst, LaTeX, Word and PowerPoint, with pictures of each."
+lightbox: auto
+---
+
+The extension writes one of two outputs.
+An HTML format that runs JavaScript gets a video.
+Every other format gets the cover image, because it cannot play a video.
+
+## HTML
+
+HTML pages, websites and Reveal.js decks get this markup:
+
+- A `<figure>` with the `<video>` element, its `<source>` and `<track>` elements, and the `figcaption`.
+- The `controls` and `playsinline` attributes, always.
+- The `muted` attribute, with `muted`, `autoplay` or `loop`.
+- A closed `<details>` element for the description, and one for the transcript, after the figure.
+- A small script and a style sheet, added once per page.
+
+The `href` option has no effect in HTML, because the reader plays the clip in the page.
+
+### Websites
+
+Quarto copies the clip file of each page to the output folder.
+It does not copy a cover image or a WebVTT file, so the extension registers them as resources of the page, and Quarto copies them too.
+The extension also registers the clip file, because Quarto does not copy a clip with a start time (`demo.mp4#t=2`).
+
+### Self-contained pages
+
+With `embed-resources: true`, Pandoc writes the clip, the cover image, each WebVTT file, the script and the style sheet into the page as data URIs.
+The page then works with no other file.
+A clip of several megabytes makes a page of several megabytes, so keep `embed-resources` for short clips.
+
+A data URI cannot hold a start time, so the script moves the clip to `start` when the browser has loaded it.
+
+### Reveal.js
+
+In a deck, the clips of the slide on screen start when they have `autoplay` and the reader allows motion.
+Reveal.js pauses them when the slide changes.
+
+The Reveal.js option `auto-play-media: true` does not start a clip.
+A clip plays by itself only with its own `autoplay` flag, so reduced motion keeps working in a deck.
+
+The PDF export of a deck (`?print-pdf`) shows the cover image in place of the video, with the description and the transcript open.
+
+## Other formats
+
+Typst, LaTeX, Word, PowerPoint and the other formats get Pandoc elements, so each Pandoc writer makes its own output:
+
+- The cover image, with the short name as its alternative text, and `width` and `height` as its size.
+- A link on the image to `href`, when you give it.
+- The `figcaption` as a paragraph under the image.
+
+Give a clip a `poster` and an `href` when the document goes to paper or to an office format.
+The reader then sees what the clip shows, and can follow the link to watch it.
+A clip with no cover image gives a warning, and the page shows its short name as text, linked to `href` when you give it.
+
+```markdown
+{{{< clip media/survey.mp4 poster=media/survey.png
+  aria-label="A reader opens the By source tab of the survey results, then the Method note."
+  href="https://m.canouil.dev/quarto-clip/"
+  figcaption="Watch the clip online: open the By source tab, then the Method note."
+  loop width=60% >}}}
+```
+
+These pictures come from that one call, rendered by Quarto to each format.
+
+::: {layout-ncol=3}
+
+![Typst PDF](assets/gallery/formats-typst-1.png){group="formats" fig-alt="A PDF page with the heading Reading the results, the cover image of the clip under it, and the figcaption line under the image." width="935" height="1005" loading="lazy"}
+
+![Word](assets/gallery/formats-docx-1.png){group="formats" fig-alt="A Word page with the title Survey results, the cover image of the clip, and the figcaption line under it." width="935" height="487" loading="lazy"}
+
+![PowerPoint](assets/gallery/formats-pptx-2.png){group="formats" fig-alt="A slide with the heading and the figcaption line on the left, the cover image on the right, and the short name of the clip as a visible caption under the image." width="1100" height="619" loading="lazy"}
+
+:::
+
+### Typst
+
+The Typst PDF has the image, its alternative text and the link.
+
+### LaTeX
+
+The PDF has the image and the link.
+pdfLaTeX does not make a tagged PDF, so it drops the alternative text.
+
+### Word
+
+The document has the image with the short name as its alternative text, and the link.
+
+### PowerPoint
+
+Pandoc moves a paragraph that follows a picture to a new slide.
+To keep the clip on one slide, the extension puts the `figcaption` before the image.
+
+Pandoc also writes the file name of the image as the alternative text of the picture, and shows the short name as a visible caption under it.
+A Quarto extension cannot change this.

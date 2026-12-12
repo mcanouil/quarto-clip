@@ -1,0 +1,34 @@
+---
+title: "Clip"
+subtitle: "Quarto Extension"
+author: "Mickaël Canouil"
+format:
+  html: default
+  typst: default
+---
+
+## Installation
+
+```bash
+quarto add mcanouil/quarto-clip@0.0.0
+```
+
+## Basic usage
+
+Write the clip file, its cover image and a short name, in a paragraph of its own.
+The `autoplay` and `loop` flags start the clip by itself and loop it, without sound, only when the reader allows motion.
+
+```markdown
+{{{< clip docs/assets/gallery/survey-clip.mp4 poster=docs/assets/gallery/survey-poster.png aria-label="A reader opens the By source tab of a survey results page, then the Method note." autoplay loop >}}}
+```
+
+{{< clip docs/assets/gallery/survey-clip.mp4 poster=docs/assets/gallery/survey-poster.png aria-label="A reader opens the By source tab of a survey results page, then the Method note." autoplay loop >}}
+
+## Description and link
+
+A `description` goes in a closed block under the clip in HTML.
+In a format with no video, `href` puts a link on the cover image, and `figcaption` adds a line under it.
+
+{{< clip docs/assets/gallery/survey-clip.mp4 poster=docs/assets/gallery/survey-poster.png aria-label="A reader opens the By source tab of a survey results page, then the Method note." description="The reader selects the By source tab, and a table of three sources appears. The reader then opens the Method note." href="https://m.canouil.dev/quarto-clip/" figcaption="Watch the clip online." loop >}}
+
+The documentation lists every option: <https://m.canouil.dev/quarto-clip/>.

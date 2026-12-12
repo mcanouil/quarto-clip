@@ -1,0 +1,12 @@
+---
+title: "Guide"
+---
+
+A clip named from the project root.
+Its short name, description and transcript come from `media/ok.json`.
+
+{{< clip /media/ok.mp4 poster=/media/ok.png captions=/media/ok.vtt autoplay >}}
+
+A clip next to this page, which starts at half a second.
+
+{{< clip local.mp4 poster=local.png aria-label="A clip next to the page." start=0.5 muted >}}

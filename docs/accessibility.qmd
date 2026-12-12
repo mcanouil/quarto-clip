@@ -1,0 +1,84 @@
+---
+title: "Accessibility"
+subtitle: "How a clip stays usable for every reader."
+description: "The text alternative, the description and transcript, the text tracks, the motion rules, the keyboard and the print output of a clip, with the WCAG 2.2 criteria they cover."
+---
+
+The extension follows the Web Content Accessibility Guidelines (WCAG) 2.2.
+It writes the markup that the guidelines ask for, and it warns when the page does not give the text that only the author can write.
+
+## Text alternative
+
+Each clip needs a short name: one sentence that says what the clip shows (WCAG 1.1.1).
+Write it with `aria-label`, or with `title` or `alt`.
+The first one that is set wins, in that order.
+When the shortcode has none, the extension reads `aria-label` from the [sidecar file](sidecar.qmd).
+
+In HTML, the short name is the `aria-label` of the `<video>` element, and the `alt` of the cover image in print.
+In the other formats, it is the alternative text of the cover image.
+
+A clip with no short name gives a warning that names the clip file and the page.
+
+## Description and transcript
+
+A short name cannot describe a clip of several steps.
+Add a `description` to say what happens in the clip, and a `transcript` for the text of a clip with speech.
+
+Each one goes in a closed `<details>` element under the clip, so the page stays short and the reader opens it when they need it.
+The video points to the description with `aria-describedby`, so a screen reader reads it with the clip, also while the element is closed.
+
+```markdown
+{{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png
+  transcript="Open the **By source** tab, then the **Method** note, then go back to the **Summary** tab."
+  loop >}}}
+```
+
+{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png transcript="Open the **By source** tab, then the **Method** note, then go back to the **Summary** tab." loop >}}
+
+The short name and the description of this clip come from its sidecar file.
+
+## Text tracks
+
+A clip with sound needs captions (WCAG 1.2.2).
+A clip that can play sound and has no `captions` file gives a warning.
+A clip is silent for the extension when it has `muted`, `autoplay` or `loop`.
+
+```markdown
+{{{< clip demo.mp4 poster=demo.png aria-label="The presenter installs the extension."
+  captions=demo.en.vtt,demo.fr.vtt chapters=demo.chapters.vtt >}}}
+```
+
+Each WebVTT file becomes a `<track>` element with its language and its label.
+The first captions file is the default track.
+Browsers support `descriptions` tracks poorly, so write the same text in `description` as well.
+
+## Motion
+
+A clip that moves by itself can distract a reader, and some readers get ill from motion (WCAG 2.2.2 and 2.3.3).
+
+- The extension never writes the `autoplay` attribute.
+  With `autoplay`, a small script starts the clip, without sound, only when the system of the reader does not ask for reduced motion.
+- When the reader turns on reduced motion while the page is open, the script pauses the clips.
+- With no script, the clip stays paused and shows its cover image.
+- The controls always show, so the reader can pause any clip.
+
+## Keyboard
+
+The clip uses the native controls of the browser (WCAG 2.1.1).
+The Tab key moves the focus to the clip, and the focus has a visible outline of 2 pixels (WCAG 2.4.7).
+Space plays and pauses the clip.
+In a Reveal.js deck, Space on a clip plays or pauses the clip and does not move to the next slide.
+The arrow keys still change the slide.
+
+## Print
+
+On paper, a video cannot play.
+When the clip has a cover image, the print output shows the image in place of the video, with the short name as its alternative text.
+The description and the transcript open, so their text is on the page.
+
+## Strict mode
+
+Use `strict` to make sure that no clip goes out without its text.
+Each warning then becomes an error, and the extension leaves the clip out of the page.
+Set it on one clip with the `strict` flag, or for a project with `extensions.clip.strict: true`.
+This site uses the project option.

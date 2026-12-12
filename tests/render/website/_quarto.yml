@@ -1,0 +1,20 @@
+project:
+  type: website
+
+website:
+  title: "Clip website"
+
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: "In a website, the clip, its cover image and its tracks are copied with each page, for a clip in a subfolder, a path from the project root, and a start time."
+        check: 'bash render/website/check.sh "$EXTENSION_TEST_OUTPUT"'
+    html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<source src="media/ok\.mp4" type="video/mp4">'
+          - 'poster="media/ok\.png"'
+          - '<track kind="captions" src="media/ok\.vtt" srclang="en" label="English" default="">'
+          - '<track kind="captions" src="media/ok\.fr\.vtt" srclang="fr" label="Français">'
+        - []

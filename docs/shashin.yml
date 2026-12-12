@@ -1,0 +1,41 @@
+version: 1
+root: ..
+build: _samples
+output: assets/gallery
+base-path: "/quarto-clip"
+inputs:
+  - _samples
+  - ../_extensions/clip
+  - _scripts/capture.sh
+  - _scripts/render-samples.sh
+shots:
+  - name: survey-clip
+    source: _output/screencast.html
+    kind: video
+    viewport: {width: 960, height: 540}
+    steps:
+      - wait: 800
+      - click: "#tabset-1-2-tab"
+      - wait: 1500
+      - click: ".callout-header"
+      - wait: 2000
+      - click: "#tabset-1-1-tab"
+      - wait: 1500
+  - name: survey-poster
+    source: _output/screencast.html
+    kind: html
+    viewport: {width: 960, height: 540}
+  - name: formats-typst-1
+    source: _output/formats-typst.pdf
+    kind: pdf
+    target: "1"
+    trim: true
+  - name: formats-docx-1
+    source: _output/formats-docx.docx
+    kind: docx
+    target: "1"
+    trim: true
+  - name: formats-pptx-2
+    source: _output/formats-pptx.pptx
+    kind: pptx
+    target: "2"

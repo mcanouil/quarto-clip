@@ -1,0 +1,30 @@
+---
+title: "Clip with embedded resources"
+format:
+  html:
+    embed-resources: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: "With embed-resources, the clip, its cover image and its tracks are data URIs in the page, and the start time is kept for the script."
+    html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<source src="data:video/mp4;base64,'
+          - 'poster="data:image/png;base64,'
+          - '<track kind="captions" src="data:text/vtt;'
+          - '<img class="clip-print[^"]*" src="data:image/png;base64,'
+          - 'data-clip-start="0\.5"'
+          - 'prefers-reduced-motion'
+        - - 'src="\.\./fixtures/'
+          - 'poster="\.\./fixtures/'
+---
+
+## A clip that loops
+
+{{< clip ../fixtures/ok.mp4 poster=../fixtures/ok.png captions="../fixtures/ok.vtt,../fixtures/ok.fr.vtt" loop >}}
+
+## A clip that starts at half a second
+
+{{< clip ../fixtures/ok.mp4 poster=../fixtures/ok.png captions=../fixtures/ok.vtt start=0.5 autoplay >}}

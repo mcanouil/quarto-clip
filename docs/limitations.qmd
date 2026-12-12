@@ -1,0 +1,55 @@
+---
+title: "Limitations"
+subtitle: "What the clip extension cannot do, and how to work with it."
+description: "Known limits of the clip shortcode: hosted video, inline use, local files and servers, the name of the shortcode, and the alternative text in LaTeX and PowerPoint."
+---
+
+## Hosted video
+
+The extension plays local MP4 and WebM files.
+For YouTube, Vimeo and other hosted video, use the Quarto [`video` shortcode](https://quarto.org/docs/authoring/videos.html).
+
+## Inline use
+
+A clip is a block.
+The shortcode inside a line of text is an error, and the clip is left out.
+Write the shortcode in a paragraph of its own, with an empty line before and after it.
+
+## Pages opened from the disk
+
+A browser treats a page opened from the disk (a `file://` address) as its own origin.
+It then refuses to load a WebVTT file next to the page, so the captions, descriptions and chapters do not show.
+Open the page through a web server, such as `quarto preview`, or render it with `embed-resources: true`.
+
+## Servers and start time
+
+To start a clip at `start`, the browser asks the server for a part of the file (an HTTP Range request).
+A server that does not answer Range requests, such as `python3 -m http.server`, cannot move the clip, so the clip starts at 0.
+Use a server that answers Range requests when a clip has a `start` time.
+
+## Name of the shortcode
+
+Quarto gives a shortcode name to one extension only.
+When two extensions of a project define a `clip` shortcode, Quarto uses one of them and gives no warning.
+If a clip renders as something else, look for another `clip` shortcode in the `_extensions` folder of the project.
+
+## Reveal.js auto-play-media
+
+The Reveal.js option `auto-play-media: true` does not start a clip.
+Add the `autoplay` flag to each clip that must play by itself.
+Reveal.js logs an `AbortError` in the browser console when the extension pauses a play that the reader did not ask for.
+The message is harmless.
+
+## Alternative text in LaTeX and PowerPoint
+
+pdfLaTeX does not make a tagged PDF, so the PDF from LaTeX has no alternative text on the cover image.
+Use Typst when the PDF must carry it.
+
+Pandoc writes the file name of the image as the alternative text of a picture in PowerPoint, and shows the short name as a visible caption.
+A Quarto extension cannot set the alternative text of a picture there.
+
+## Length of a clip
+
+The extension cannot read the length of a video file.
+The controls always show, so the reader can pause a clip of any length.
+Keep clips short: a clip that loops for more than 5 seconds needs its pause control, and long clips make pages heavy.

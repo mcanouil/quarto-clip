@@ -1,0 +1,25 @@
+---
+title: "Clip in a Reveal.js deck"
+format: revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: "In Reveal.js, only a clip that asks for autoplay has data-clip-autoplay, and no clip has autoplay or data-autoplay, so Reveal.js never starts a clip by itself."
+    revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<video class="clip-video" data-clip="?"? data-clip-autoplay="?"? controls="?"? playsinline="?"? muted="?"? poster="\.\./fixtures/ok\.png"'
+          - '<video class="clip-video" data-clip="?"? controls="?"? playsinline="?"? poster="\.\./fixtures/ok\.png"'
+          - 'clip\.js'
+        - - '<video[^>]*\sautoplay'
+          - 'data-autoplay'
+---
+
+## A clip that starts with its slide
+
+{{< clip ../fixtures/ok.mp4 poster=../fixtures/ok.png captions=../fixtures/ok.vtt autoplay >}}
+
+## A clip that waits for the reader
+
+{{< clip ../fixtures/ok.mp4 poster=../fixtures/ok.png captions=../fixtures/ok.vtt >}}

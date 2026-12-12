@@ -1,0 +1,13 @@
+_site/
+*.html
+*_files/
+.quarto/
+**/*.quarto_ipynb
+/.luarc.json
+.DS_Store
+
+# Written by the extension test framework's runner.
+/tests/_results/
+/tests/_output/
+
+# The documentation website keeps its own .gitignore for the files it generates.

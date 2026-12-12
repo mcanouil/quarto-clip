@@ -1,0 +1,110 @@
+---
+title: "Reference"
+subtitle: "Every option the clip extension accepts."
+description: "The syntax of the clip shortcode, each of its options with the formats that use it, the project option, and the errors and warnings it reports."
+---
+
+## Shortcode
+
+Write the shortcode in a paragraph of its own, with an empty line before and after it:
+
+```markdown
+{{{< clip demo.mp4 poster=demo.png aria-label="What the clip shows." loop >}}}
+```
+
+The clip file is the first bare word, or the `src` option.
+These two calls are the same:
+
+```markdown
+{{{< clip demo.mp4 poster=demo.png >}}}
+{{{< clip src=demo.mp4 poster=demo.png >}}}
+```
+
+A flag is a bare word (`loop`), or `name=true` or `name=false`.
+The flags are `autoplay`, `loop`, `muted`, `controls` and `strict`.
+Any other value of a flag is an error.
+
+## Paths
+
+A path starts from the folder of the page.
+A path that starts with `/` starts from the project root, or from the folder of the page when there is no project.
+In the HTML output, the extension writes a `/` path relative to the page, so the link works in every folder of a website.
+
+The extension makes sure that each local file exists: the clip, the cover image, each WebVTT file and a transcript file.
+A URL, such as `https://example.org/demo.vtt`, is written as it is, and the extension does not check it.
+
+## Options
+
+| Option | Value | Default | Formats | Description |
+| --- | --- | --- | --- | --- |
+| `src` | Path | None | All | The MP4 or WebM file. Required. You can also write it as the first bare word. |
+| `poster` | Path | None | All | The cover image. HTML shows it before the clip plays and on paper. The other formats show it in place of the clip. |
+| `aria-label` | Text | Sidecar | All | The short name of the clip, for readers who cannot see it. In HTML, it is the `aria-label` of the video. In the other formats, it is the alternative text of the cover image. |
+| `title` | Text | None | All | The short name, used when `aria-label` is not set. |
+| `alt` | Text | None | All | The short name, used when `aria-label` and `title` are not set. |
+| `description` | Text | Sidecar | HTML | A longer description of what the clip shows. It goes in a closed `<details>` element under the clip, and the video points to it with `aria-describedby`. |
+| `transcript` | Path or text | Sidecar | HTML | The transcript. A file is read as Markdown. Any other value is the text itself. It goes in a closed `<details>` element under the clip. |
+| `captions` | Paths | None | HTML | WebVTT captions files, separated by commas. The first one shows by default. |
+| `descriptions` | Paths | None | HTML | WebVTT description files, separated by commas. |
+| `chapters` | Paths | None | HTML | WebVTT chapter files, separated by commas. |
+| `href` | URL | None | Not HTML | The link on the cover image, for example to the clip online. |
+| `figcaption` | Text | None | All | A visible line under the clip. In PowerPoint, it comes before the image. |
+| `autoplay` | Flag | `false` | HTML | Start the clip by itself, without sound, when the reader allows motion. |
+| `loop` | Flag | `false` | HTML | Start the clip again when it ends. The clip is then muted. |
+| `muted` | Flag | `false` | HTML | Play the clip without sound. It is always on with `autoplay` or `loop`. |
+| `controls` | Flag | `true` | HTML | Accepted for compatibility with a `<video>` element. The controls always show, and `controls=false` does not hide them. |
+| `preload` | `none`, `metadata` or `auto` | Browser | HTML | How much of the clip the browser loads before the reader plays it. |
+| `start` | Seconds | `0` | HTML | The time at which the clip starts, such as `start=2`. |
+| `width` | Size | None | All | The width. In HTML, a number of pixels (`640`) is an attribute, and any other size (`50%`) is a style. In the other formats, it is the width of the cover image. |
+| `height` | Size | None | All | The height, with the same rules as `width`. |
+| `strict` | Flag | `false` | All | Turn each accessibility warning of this clip into an error. |
+
+: Options of the clip shortcode. "Sidecar" means that an empty option takes its value from the sidecar file. {.striped .hover tbl-colwidths="[17,11,10,9,53]"}
+
+The `lang` of each track comes from its file name, such as `demo.fr.vtt` or `demo.pt-BR.vtt`.
+When the file name has no language, the track takes the `lang` of the document, then `en`.
+The track label is the name of the language for `en`, `fr`, `de` and `es`, and the language tag for the others.
+
+## Project option
+
+Set `strict` for a whole project or document under `extensions.clip`:
+
+```{.yaml filename="_quarto.yml"}
+extensions:
+  clip:
+    strict: true
+```
+
+The `strict` flag of a shortcode wins over this option, so `strict=false` turns it off for one clip.
+
+## Labels
+
+The `<summary>` of the description and of the transcript is in the language of the document.
+The extension has labels in English, French, German and Spanish, and uses English for the other languages.
+To change a label, set the `language` option of the document:
+
+```{.yaml filename="page.qmd"}
+language:
+  clip-description: "What the clip shows"
+  clip-transcript: "Full transcript"
+```
+
+## Errors and warnings
+
+The extension reports each problem with the clip file and the page.
+An error leaves the clip out of the page, and the render goes on.
+
+Errors
+: No clip file, or two different clip files in one call.
+: A clip, cover image, WebVTT or transcript file that does not exist.
+: A flag with a value other than `true` or `false`.
+: A `start` value that is not a number of seconds.
+: A sidecar file that is not a JSON object.
+: The shortcode inside a line of text.
+
+Warnings
+: A clip with no short name.
+: A clip that can play sound and has no captions.
+: A clip with no cover image, in a format that cannot play a video.
+
+With `strict`, each warning is an error.
