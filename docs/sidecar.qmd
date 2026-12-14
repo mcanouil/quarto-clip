@@ -56,6 +56,8 @@ shots:
   - name: survey-clip
     source: _output/screencast.html
     kind: video
+    aria-label: "A reader opens the By source tab of a survey results page, then the Method note."
+    description: "The page shows the survey results. The reader selects the By source tab, and a table of three sources appears: search engine 58%, link in a README 27%, direct visit 15%. The reader then opens the Method note, and goes back to the Summary tab."
     viewport: {width: 960, height: 540}
     steps:
       - wait: 800
@@ -72,7 +74,8 @@ shots:
 ```
 
 The shots write `survey-clip.mp4` and `survey-poster.png` to `docs/assets/gallery/`.
-The sidecar file `survey-clip.json` sits in the same folder, so each page of the site uses the clip with no text in the call:
+The `aria-label` and `description` keys of the `video` shot give the clip its short name and its description.
+Each capture writes them, with the `duration`, to the sidecar file `survey-clip.json` in the same folder, so each page of the site uses the clip with no text in the call:
 
 ```markdown
 {{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png loop >}}}
