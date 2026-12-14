@@ -10,7 +10,7 @@ format:
 ## Installation
 
 ```bash
-quarto add mcanouil/quarto-clip@0.1.0
+quarto add mcanouil/quarto-clip@0.1.1
 ```
 
 ## Basic usage
