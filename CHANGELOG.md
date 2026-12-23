@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: Remove a symbolic link from the release archive, because some installers refuse an archive that holds one.
+
 ## 0.1.2 (2026-12-23)
 
 - fix: A `clip` call in error, written in a paragraph of its own, no longer shows `?lua-shortcode` on Quarto 2.
