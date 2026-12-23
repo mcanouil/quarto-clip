@@ -12,3 +12,6 @@ CITATION.cff
 
 # The test framework and the cases it runs against the extension.
 tests
+
+# The documents that check the extension on Quarto 2.
+_q2

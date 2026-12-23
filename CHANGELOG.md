@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A `clip` call in error, written in a paragraph of its own, no longer shows `?lua-shortcode` on Quarto 2.
+
 ## 0.1.1 (2026-12-14)
 
 - docs: Give the survey clip of the documentation site an accessible name and description. (#3)

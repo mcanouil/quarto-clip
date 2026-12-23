@@ -1,0 +1,21 @@
+---
+title: "Clip calls that give an empty result"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: "A block call in error and an inline call each log their error and finish the render."
+    html:
+      shouldError: default
+      printsMessage:
+        - level: ERROR
+          regex: 'has no "src"'
+        - level: ERROR
+          regex: 'inline use is not supported'
+---
+
+## A block call with no clip file
+
+{{< clip >}}
+
+before {{< clip >}} after
