@@ -9,5 +9,5 @@ authors:
 repository-code: "https://github.com/mcanouil/quarto-clip"
 url: "https://m.canouil.dev/quarto-clip/"
 license: "MIT License"
-date-released: "2026-12-14"
-version: 0.1.1
+date-released: "2026-12-23"
+version: 0.1.2
