@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.3 (2026-12-23)
+
 - fix: Remove a symbolic link from the release archive, because some installers refuse an archive that holds one.
 
 ## 0.1.2 (2026-12-23)

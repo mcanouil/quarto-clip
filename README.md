@@ -6,7 +6,7 @@ The `clip` shortcode writes a native video with its controls and a text alternat
 ## Installation
 
 ```bash
-quarto add mcanouil/quarto-clip@0.1.2
+quarto add mcanouil/quarto-clip@0.1.3
 ```
 
 This will install the extension under the `_extensions` subdirectory.
