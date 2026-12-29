@@ -9,7 +9,7 @@ description: "The syntax of the clip shortcode, each of its options with the for
 Write the shortcode in a paragraph of its own, with an empty line before and after it:
 
 ```markdown
-{{{< clip demo.mp4 poster=demo.png aria-label="What the clip shows." loop >}}}
+{{{< clip demo.mp4 loop poster=demo.png aria-label="What the clip shows." >}}}
 ```
 
 The clip file is the first bare word, or the `src` option.
@@ -23,6 +23,10 @@ These two calls are the same:
 A flag is a bare word (`loop`), or `name=true` or `name=false`.
 The flags are `autoplay`, `loop`, `muted`, `controls` and `strict`.
 Any other value of a flag is an error.
+
+Write the bare flags before the named options.
+Quarto 1 accepts any order, but Quarto 2 stops with a parse error when a bare word comes after a named option.
+Quarto 2 also needs quotation marks around a percentage, such as `width="50%"`.
 
 ## Paths
 

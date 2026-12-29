@@ -28,12 +28,11 @@ Each one goes in a closed `<details>` element under the clip, so the page stays 
 The video points to the description with `aria-describedby`, so a screen reader reads it with the clip, also while the element is closed.
 
 ```markdown
-{{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png
-  transcript="Open the **By source** tab, then the **Method** note, then go back to the **Summary** tab."
-  loop >}}}
+{{{< clip assets/gallery/survey-clip.mp4 loop poster=assets/gallery/survey-poster.png
+  transcript="Open the **By source** tab, then the **Method** note, then go back to the **Summary** tab." >}}}
 ```
 
-{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png transcript="Open the **By source** tab, then the **Method** note, then go back to the **Summary** tab." loop >}}
+{{< clip assets/gallery/survey-clip.mp4 loop poster=assets/gallery/survey-poster.png transcript="Open the **By source** tab, then the **Method** note, then go back to the **Summary** tab." >}}
 
 The short name and the description of this clip come from its sidecar file.
 

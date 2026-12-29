@@ -40,7 +40,7 @@ The extension reads a key of the sidecar file only when the matching option is e
 With this file, the call below takes its short name and its description from the sidecar file, and its transcript from the shortcode:
 
 ```markdown
-{{{< clip media/demo.mp4 poster=media/demo.png transcript="Open the By source tab." loop >}}}
+{{{< clip media/demo.mp4 loop poster=media/demo.png transcript="Open the By source tab." >}}}
 ```
 
 ## Recording clips with shashin
@@ -78,7 +78,7 @@ The `aria-label` and `description` keys of the `video` shot give the clip its sh
 Each capture writes them, with the `duration`, to the sidecar file `survey-clip.json` in the same folder, so each page of the site uses the clip with no text in the call:
 
 ```markdown
-{{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png loop >}}}
+{{{< clip assets/gallery/survey-clip.mp4 loop poster=assets/gallery/survey-poster.png >}}}
 ```
 
 The `click` steps use the identifiers that Quarto gives to a tabset and the class of a callout header.

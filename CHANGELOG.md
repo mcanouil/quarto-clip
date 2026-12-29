@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: The example and the documentation now render on Quarto 2, which stops with a parse error when a flag comes after a named option or when a percentage has no quotation marks.
+
 ## 0.1.3 (2026-12-23)
 
 - fix: Remove a symbolic link from the release archive, because some installers refuse an archive that holds one.
