@@ -23,8 +23,8 @@ _quarto:
 
 ## A clip that loops
 
-{{< clip ../fixtures/ok.mp4 poster=../fixtures/ok.png captions="../fixtures/ok.vtt,../fixtures/ok.fr.vtt" loop >}}
+{{< clip ../fixtures/ok.mp4 loop poster=../fixtures/ok.png captions="../fixtures/ok.vtt,../fixtures/ok.fr.vtt" >}}
 
 ## A clip that starts at half a second
 
-{{< clip ../fixtures/ok.mp4 poster=../fixtures/ok.png captions=../fixtures/ok.vtt start=0.5 autoplay >}}
+{{< clip ../fixtures/ok.mp4 autoplay poster=../fixtures/ok.png captions=../fixtures/ok.vtt start=0.5 >}}

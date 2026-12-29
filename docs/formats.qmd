@@ -58,11 +58,10 @@ The reader then sees what the clip shows, and can follow the link to watch it.
 A clip with no cover image gives a warning, and the page shows its short name as text, linked to `href` when you give it.
 
 ```markdown
-{{{< clip media/survey.mp4 poster=media/survey.png
+{{{< clip media/survey.mp4 loop poster=media/survey.png
   aria-label="A reader opens the By source tab of the survey results, then the Method note."
   href="https://m.canouil.dev/quarto-clip/"
-  figcaption="Watch the clip online: open the By source tab, then the Method note."
-  loop width=60% >}}}
+  figcaption="Watch the clip online: open the By source tab, then the Method note." width="60%" >}}}
 ```
 
 These pictures come from that one call, rendered by Quarto to each format.

@@ -71,13 +71,13 @@ It starts a clip on its own only when the reader allows motion, and it puts the 
 Put the MP4 file and its cover image next to your page, then write the shortcode in a paragraph of its own:
 
 ```{.markdown filename="page.qmd"}
-{{{< clip survey.mp4 poster=survey.png aria-label="A reader opens the By source tab of a survey results page." autoplay loop >}}}
+{{{< clip survey.mp4 autoplay loop poster=survey.png aria-label="A reader opens the By source tab of a survey results page." >}}}
 ```
 
 The result is the clip below.
 This site recorded it with [shashin](https://m.canouil.dev/shashin/), and the short name and the description come from the [sidecar file](sidecar.qmd) next to the clip.
 
-{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png figcaption="A reader opens the By source tab, then the Method note." autoplay loop >}}
+{{< clip assets/gallery/survey-clip.mp4 autoplay loop poster=assets/gallery/survey-poster.png figcaption="A reader opens the By source tab, then the Method note." >}}
 
 The clip plays by itself and loops, without sound, only when your system does not ask for reduced motion.
 Use the controls, or select the clip and press Space, to pause it.
@@ -91,7 +91,7 @@ HTML plays the clip, and the other formats show the cover image with the short n
 
 ## HTML
 
-{{< clip assets/gallery/survey-clip.mp4 poster=assets/gallery/survey-poster.png loop >}}
+{{< clip assets/gallery/survey-clip.mp4 loop poster=assets/gallery/survey-poster.png >}}
 
 ## Typst
 

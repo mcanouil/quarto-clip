@@ -37,8 +37,8 @@ _quarto:
 
 ## A linked clip
 
-{{< clip src=../fixtures/ok.mp4 poster=../fixtures/ok.png aria-label="A blue square on a white page." href="https://example.com/demo.mp4" figcaption="The demo clip." muted >}}
+{{< clip muted src=../fixtures/ok.mp4 poster=../fixtures/ok.png aria-label="A blue square on a white page." href="https://example.com/demo.mp4" figcaption="The demo clip." >}}
 
 ## A clip with no cover image
 
-{{< clip src=../fixtures/ok.mp4 aria-label="A clip with no cover image." href="https://example.com/bare.mp4" muted >}}
+{{< clip muted src=../fixtures/ok.mp4 aria-label="A clip with no cover image." href="https://example.com/bare.mp4" >}}

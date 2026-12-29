@@ -4,4 +4,4 @@ title: "Home"
 
 A clip in a subfolder of the project, with two caption tracks.
 
-{{< clip media/ok.mp4 poster=media/ok.png captions="media/ok.vtt,media/ok.fr.vtt" loop >}}
+{{< clip media/ok.mp4 loop poster=media/ok.png captions="media/ok.vtt,media/ok.fr.vtt" >}}
