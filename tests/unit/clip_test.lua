@@ -13,7 +13,8 @@ local cases = {}
 
 cases['a-block-call-in-error-is-an-empty-list-without-pandoc-null'] = function()
   local stub = helpers.quarto_stub()
-  stub.log = { error = function() end }
+  local warnings = 0
+  stub.log = { warning = function() warnings = warnings + 1 end }
   local null = pandoc.Null
   quarto = stub
   pandoc.Null = nil -- Quarto 2 has no `pandoc.Null`.
@@ -29,6 +30,7 @@ cases['a-block-call-in-error-is-an-empty-list-without-pandoc-null'] = function()
   end
   equal(type(result), 'table', 'type of the result')
   equal(next(result), nil, 'content of the result')
+  equal(warnings, 1, 'number of warnings')
 end
 
 return cases

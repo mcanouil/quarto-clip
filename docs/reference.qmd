@@ -1,7 +1,7 @@
 ---
 title: "Reference"
 subtitle: "Every option the clip extension accepts."
-description: "The syntax of the clip shortcode, each of its options with the formats that use it, the project option, and the errors and warnings it reports."
+description: "The syntax of the clip shortcode, each of its options with the formats that use it, the project option, and the warnings it reports."
 ---
 
 ## Shortcode
@@ -22,7 +22,7 @@ These two calls are the same:
 
 A flag is a bare word (`loop`), or `name=true` or `name=false`.
 The flags are `autoplay`, `loop`, `muted`, `controls` and `strict`.
-Any other value of a flag is an error.
+Any other value of a flag leaves the clip out, with a warning.
 
 Write the bare flags before the named options.
 Quarto 1 accepts any order, but Quarto 2 stops with a parse error when a bare word comes after a named option.
@@ -61,7 +61,7 @@ A URL, such as `https://example.org/demo.vtt`, is written as it is, and the exte
 | `start` | Seconds | `0` | HTML | The time at which the clip starts, such as `start=2`. |
 | `width` | Size | None | All | The width. In HTML, a number of pixels (`640`) is an attribute, and any other size (`50%`) is a style. In the other formats, it is the width of the cover image. |
 | `height` | Size | None | All | The height, with the same rules as `width`. |
-| `strict` | Flag | `false` | All | Turn each accessibility warning of this clip into an error. |
+| `strict` | Flag | `false` | All | Leave the clip out when it has an accessibility warning. |
 
 : Options of the clip shortcode. "Sidecar" means that an empty option takes its value from the sidecar file. {.striped .hover tbl-colwidths="[17,11,10,9,53]"}
 
@@ -93,12 +93,13 @@ language:
   clip-transcript: "Full transcript"
 ```
 
-## Errors and warnings
+## Warnings
 
-The extension reports each problem with the clip file and the page.
-An error leaves the clip out of the page, and the render goes on.
+The extension reports each problem as a warning, with the clip file and the page.
+The render goes on, and the page is written.
+To stop a Quarto 2 render on a warning, use `q2 render --strict`.
 
-Errors
+Problems that leave the clip out
 : No clip file, or two different clip files in one call.
 : A clip, cover image, WebVTT or transcript file that does not exist.
 : A flag with a value other than `true` or `false`.
@@ -106,9 +107,9 @@ Errors
 : A sidecar file that is not a JSON object.
 : The shortcode inside a line of text.
 
-Warnings
+Problems that keep the clip
 : A clip with no short name.
 : A clip that can play sound and has no captions.
 : A clip with no cover image, in a format that cannot play a video.
 
-With `strict`, each warning is an error.
+With `strict`, each problem that keeps the clip leaves it out instead.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A clip with a problem, such as a missing file, no longer makes Quarto 2 end with an error. Both versions of Quarto now show a warning and write the page without the clip. This also applies to `strict`. (#11)
+
 ## 0.1.4 (2026-12-29)
 
 - fix: The example and the documentation now render on Quarto 2, which stops with a parse error when a flag comes after a named option or when a percentage has no quotation marks.

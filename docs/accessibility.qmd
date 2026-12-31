@@ -78,6 +78,6 @@ The description and the transcript open, so their text is on the page.
 ## Strict mode
 
 Use `strict` to make sure that no clip goes out without its text.
-Each warning then becomes an error, and the extension leaves the clip out of the page.
+The extension then reports the warnings in one message and leaves the clip out of the page.
 Set it on one clip with the `strict` flag, or for a project with `extensions.clip.strict: true`.
 This site uses the project option.

@@ -4,13 +4,13 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: "A block call in error and an inline call each log their error and finish the render."
+        description: "A block call in error and an inline call each log a warning and finish the render."
     html:
-      shouldError: default
+      noErrors: true
       printsMessage:
-        - level: ERROR
+        - level: WARN
           regex: 'has no "src"'
-        - level: ERROR
+        - level: WARN
           regex: 'inline use is not supported'
 ---
 
