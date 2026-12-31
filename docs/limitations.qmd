@@ -12,7 +12,7 @@ For YouTube, Vimeo and other hosted video, use the Quarto [`video` shortcode](ht
 ## Inline use
 
 A clip is a block.
-The shortcode inside a line of text is an error, and the clip is left out.
+The shortcode inside a line of text gives a warning, and the clip is left out.
 Write the shortcode in a paragraph of its own, with an empty line before and after it.
 
 ## Pages opened from the disk

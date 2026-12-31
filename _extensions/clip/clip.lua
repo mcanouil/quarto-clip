@@ -38,7 +38,7 @@ end
 --- @return pandoc.Block|pandoc.Inlines|string
 local function shortcode_handler(args, kwargs, meta, _raw_args, context)
   if context ~= 'block' then
-    log.log_error(
+    log.log_warning(
       EXTENSION_NAME,
       string.format(
         'The clip shortcode in "%s" is written inside a line of text: inline use is not supported. ' ..
@@ -59,7 +59,7 @@ local function shortcode_handler(args, kwargs, meta, _raw_args, context)
     return other_writer.render(clip)
   end)
   if not ok then
-    log.log_error(EXTENSION_NAME, tostring(result))
+    log.log_warning(EXTENSION_NAME, tostring(result))
     return empty_result(context)
   end
 

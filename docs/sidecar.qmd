@@ -31,7 +31,7 @@ For `media/demo.mp4`, it is `media/demo.json`.
 : Keys of the sidecar file. {.striped .hover tbl-colwidths="[15,15,70]"}
 
 The extension ignores other keys.
-A file that is not valid JSON, or that holds a list in place of an object, is an error.
+A file that is not valid JSON, or that holds a list in place of an object, leaves the clip out, with a warning.
 
 ## Precedence
 
