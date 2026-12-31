@@ -11,7 +11,7 @@ options:
   strict:
     type: boolean
     default: false
-    description: "Turn each accessibility warning of a clip into an error."
+    description: "Leave a clip out when it has an accessibility warning."
 
 shortcodes:
   clip:
@@ -127,4 +127,4 @@ shortcodes:
         description: "Height of the clip, as for a `<video>` element."
       strict:
         type: boolean
-        description: "Turn each accessibility warning of this clip into an error. Also written as the bare word `strict`."
+        description: "Leave the clip out when it has an accessibility warning. Also written as the bare word `strict`."

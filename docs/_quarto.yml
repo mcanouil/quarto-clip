@@ -116,7 +116,7 @@ extensions:
     # Atelier frames every code block in a window and shows its language once in
     # the title bar; a block's `filename=` names the window. Set
     # `auto-filename: false` here to frame only the blocks that have a filename.
-  # Turns each accessibility warning of a clip into an error.
+  # Leaves a clip out when it has an accessibility warning.
   clip:
     strict: true
 
