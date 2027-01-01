@@ -1,0 +1,17 @@
+---
+title: "Strict warning"
+extensions:
+  clip:
+    strict: true
+_quarto:
+  tests:
+    html:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: 'has no captions'
+---
+
+## A clip with a warning
+
+{{< clip src=../fixtures/ok.mp4 >}}

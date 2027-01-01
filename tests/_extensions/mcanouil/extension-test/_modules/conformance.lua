@@ -11,6 +11,7 @@
 local util = require('util')
 local schema = require('schema')
 local documents = require('documents')
+local coverage = require('coverage')
 
 local M = {}
 
@@ -814,6 +815,8 @@ end
 --- Only some versions of Pandoc refuse a duplicate key, so the check does not
 --- rely on them. It reads block mappings and lists by indentation, and skips
 --- comments and block scalars. A flow mapping is not read.
+--- The schema reader cannot replace it: it stops at the first construct that it
+--- does not support, so it would miss a duplicate key after one.
 --- @param text string
 --- @return string|nil key
 --- @return integer|nil line
@@ -868,8 +871,8 @@ end
 --- Read `_extension.yml` and `_schema.yml` with the YAML reader of Pandoc.
 ---
 --- The schema reader of this framework reads a subset of YAML, and accepts
---- input that a strict YAML 1.2 reader refuses, such as a duplicate key, a
---- tab in the indentation, or a key indented less than its siblings.
+--- input that a strict YAML 1.2 reader refuses, such as a plain value that
+--- starts with a backtick, `@` or `%`, or that holds a second `: `.
 --- Leading blank lines and a leading `---` line are removed first, because
 --- Pandoc reads a `---` line followed by a blank line as a rule, not as the
 --- start of a metadata block.
@@ -923,6 +926,70 @@ function M.load(root)
   return extensions
 end
 
+--- The version that the manifest of a directory declares.
+--- @param dir string
+--- @return string|nil
+function M.manifest_version(dir)
+  local text = util.read_file(util.join(dir, '_extension.yml'))
+  if not text then
+    return nil
+  end
+  local ok, parsed = pcall(schema._parse_yaml_text, text)
+  if not ok or type(parsed) ~= 'table' or parsed.version == nil then
+    return nil
+  end
+  return tostring(parsed.version)
+end
+
+--- The version of the runner that a repository installed under its tests
+--- directory, or of the runner that runs when it installed none. The two
+--- differ when a pinned copy runs against a repository.
+--- @param options table {tests, extension_dir}
+--- @return string|nil
+local function runner_version(options)
+  if options.tests then
+    local base = util.join(options.tests, '_extensions')
+    for _, owner in ipairs(util.list_dir(base)) do
+      local version = M.manifest_version(util.join(base, owner, 'extension-test'))
+      if version then
+        return version
+      end
+    end
+  end
+  return M.manifest_version(options.extension_dir)
+end
+
+--- A workflow that uses this repository at another reference than the tag of
+--- the installed runner tests with a runner and an action that differ.
+--- @param options table {root, tests, extension_dir}
+--- @param emit function(case)
+function M.check_workflow_tag(options, emit)
+  local id = 'conformance/workflow-tag'
+  local version = runner_version(options)
+  local base = util.join(options.root, '.github', 'workflows')
+  local called, differ = false, {}
+  for _, name in ipairs(util.list_dir(base)) do
+    local text = name:match('%.ya?ml$') and util.read_file(util.join(base, name))
+    -- The line must start with `uses`, so a comment does not count.
+    for path, ref in ('\n' .. (text or '')):gmatch(
+      '\n[ \t]*%-?[ \t]*uses:[ \t]*["\']?mcanouil/quarto%-extension%-test/([^@%s"\'#]+)@([^%s"\'#]+)') do
+      called = true
+      if ref ~= version then
+        differ[#differ + 1] = string.format('`.github/workflows/%s` uses `%s@%s`', name, path, ref)
+      end
+    end
+  end
+
+  if not called then
+    emit(case(id, 'skip', 'no workflow uses `mcanouil/quarto-extension-test`', 'conformance', 'no-caller'))
+  elseif #differ > 0 then
+    emit(advisory(id, string.format('%s, and the installed runner is %s; use `@%s`',
+      table.concat(differ, '; '), tostring(version), tostring(version))))
+  else
+    emit(case(id, 'pass'))
+  end
+end
+
 --- Run the conformance layer over a repository.
 --- @param options table {root, tests, severity, extension_dir}
 --- @param emit function(case)
@@ -958,6 +1025,13 @@ function M.run(options, emit)
     return {}
   end
 
+  local test_schema, test_err = schema.load_schema(util.join(options.extension_dir, 'test-schema.yml'))
+  if not test_schema then
+    emit(case('conformance/harness/test-schema', 'fail',
+      'the framework cannot read its own test descriptors: ' .. tostring(test_err),
+      'discover', 'harness-error'))
+  end
+
   for _, ext in ipairs(extensions) do
     ext.manifest = check_manifest(ext, manifest_schema, emit)
     ext.schema = check_schema(ext, options.severity, emit)
@@ -965,6 +1039,10 @@ function M.run(options, emit)
     M.check_strict_yaml(ext, emit)
     documents.check(ext, options.tests, emit)
   end
+  coverage.run(extensions, options.tests,
+    coverage.settings(options.tests, test_schema and test_schema.options or {}), emit)
+
+  M.check_workflow_tag(options, emit)
 
   return extensions
 end

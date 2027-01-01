@@ -8,6 +8,7 @@
 
 local util = require('util')
 local stage = require('stage')
+local shard = require('shard')
 local frontmatter = require('frontmatter')
 local cli = require('cli')
 local log = require('log')
@@ -61,7 +62,7 @@ end
 --- @param prefix string|nil
 --- @param found table[]|nil
 --- @return table[] entries {relative, project}
-local function collect(base, prefix, found)
+function M.collect(base, prefix, found)
   prefix = prefix or ''
   found = found or {}
   for _, name in ipairs(util.list_dir(base)) do
@@ -70,7 +71,7 @@ local function collect(base, prefix, found)
     if util.is_dir(absolute) then
       if not is_ignored(relative .. '/') then
         if stage.missing_project(absolute) then
-          collect(absolute, relative, found)
+          M.collect(absolute, relative, found)
         else
           found[#found + 1] = { relative = relative, project = true }
         end
@@ -94,7 +95,7 @@ end
 --- @return table[] documents {relative, absolute, origin, project, default_policy, ignores_exhaustive}
 function M.discover(root, tests)
   local documents = {}
-  for _, entry in ipairs(collect(tests)) do
+  for _, entry in ipairs(M.collect(tests)) do
     documents[#documents + 1] = {
       relative = entry.relative,
       absolute = util.join(tests, entry.relative),
@@ -119,6 +120,28 @@ function M.discover(root, tests)
     end
   end
   return {}
+end
+
+--- Keep the documents whose tests-relative path matches a glob.
+--- A leading `tests/` and a trailing `.qmd` are optional on both sides.
+--- @param documents table[] from `M.discover`
+--- @param glob string `*` matches any run of characters and `?` matches one
+--- @return table[] documents, in the given order
+function M.filter(documents, glob)
+  local bare = glob:gsub('^tests/', ''):gsub('%.qmd$', '')
+  local pattern = '^' .. bare:gsub('%W', function(character)
+    if character == '*' then
+      return '.*'
+    end
+    return character == '?' and '.' or ('%' .. character)
+  end) .. '$'
+  local kept = {}
+  for _, document in ipairs(documents) do
+    if document.relative:gsub('%.qmd$', ''):match(pattern) then
+      kept[#kept + 1] = document
+    end
+  end
+  return kept
 end
 
 --- The absolute directories of the project cases among the documents.
@@ -158,12 +181,47 @@ function M.project_main(dir)
   return util.join(dir, inputs[1]), nil
 end
 
+--- Why the options that the files of a document set themselves are refused.
+--- @param document table from `M.discover`
+--- @param main string absolute path of the document that carries the block
+--- @return string|nil problem
+local function own_problem(document, main)
+  local problem = frontmatter.own_problem(main)
+  if document.project then
+    for _, name in ipairs(stage.PROJECT_FILES) do
+      problem = problem or frontmatter.own_problem(util.join(document.absolute, name))
+    end
+  end
+  return problem
+end
+
+--- A check of each `q2` mark against the tests project.
+---
+--- The project block costs a `quarto inspect`, so it is read at the first mark
+--- only.
+--- @param tests string tests directory
+--- @return function(settings): string|nil
+local function mark_check(tests)
+  local block, read
+  return function(settings)
+    if settings.q2 == nil then
+      return nil
+    end
+    if not read then
+      block, read = cli.project_tests(tests), true
+    end
+    return frontmatter.q2_problem(settings, block)
+  end
+end
+
 --- Why `q2 call test` cannot judge a document, or nil when it can.
 --- @param options table
 --- @param document table from `M.discover`
 --- @param descriptors table `run.extension-test` descriptors
+--- @param check_mark function from `mark_check`
 --- @return string|nil reason
-local function q2_reason(options, document, descriptors)
+--- @return boolean|nil marked whether the reason is the `q2` mark
+local function q2_reason(options, document, descriptors, check_mark)
   if document.origin == 'demo' then
     return 'the demo document is outside the tests project'
   end
@@ -180,10 +238,16 @@ local function q2_reason(options, document, descriptors)
   end
   local stem = pandoc.path.filename(document.relative):gsub('%.qmd$', '')
   local settings, options_err = frontmatter.options(spec.run, descriptors, stem)
+  options_err = options_err or own_problem(document, document.absolute)
   if options_err then
     return '`run.extension-test` does not validate: ' .. options_err
   end
-  return vocabulary.q2_selection(spec, settings).reason
+  local mark_err = check_mark(settings)
+  if mark_err then
+    return mark_err
+  end
+  local selection = vocabulary.q2_selection(spec, settings)
+  return selection.reason, selection.marked
 end
 
 --- Decide which discovered documents `q2 call test` can judge.
@@ -193,15 +257,17 @@ end
 --- `run` itself.
 --- @param options table
 --- @param descriptors table `run.extension-test` descriptors
---- @return table[] records {relative, absolute, included, reason}, in discovery order
+--- @return table[] records {relative, absolute, included, marked, reason}, in discovery order
 function M.q2_documents(options, descriptors)
   local records = {}
+  local check_mark = mark_check(options.tests)
   for _, document in ipairs(M.discover(options.root, options.tests)) do
-    local reason = q2_reason(options, document, descriptors)
+    local reason, marked = q2_reason(options, document, descriptors, check_mark)
     records[#records + 1] = {
       relative = document.relative,
       absolute = document.absolute,
       included = reason == nil,
+      marked = marked,
       reason = reason,
     }
   end
@@ -859,6 +925,7 @@ function M.execute(options, documents, descriptors, layer, emit)
   -- behaviour.
   pcall(pandoc.system.make_directory, log_dir, true)
   local context = { tests = options.tests, log_dir = log_dir }
+  local check_mark = mark_check(options.tests)
 
   for _, document in ipairs(documents) do
     local base_id = layer .. '/' .. document.relative:gsub('%.qmd$', '')
@@ -900,7 +967,7 @@ function M.execute(options, documents, descriptors, layer, emit)
       end
       local run_warnings = frontmatter.unknown_run_keys(spec.run)
       if document.project then
-        for _, entry in ipairs(collect(document.absolute)) do
+        for _, entry in ipairs(M.collect(document.absolute)) do
           local path = util.join(document.absolute, entry.relative)
           if not entry.project and path ~= inspected and frontmatter.declares_tests(path) then
             run_warnings[#run_warnings + 1] = string.format(
@@ -915,6 +982,8 @@ function M.execute(options, documents, descriptors, layer, emit)
         goto continue
       end
       local settings, options_err = frontmatter.options(spec.run, descriptors, stem)
+      options_err = options_err or own_problem(document, inspected)
+      options_err = options_err or check_mark(settings)
       if options_err then
         emit_document('fail', 'inspect', 'options-invalid', options_err, run_warnings)
         goto continue
@@ -994,8 +1063,16 @@ end
 --- @param descriptors table `run.extension-test` descriptors
 --- @param emit function(case)
 function M.run(options, descriptors, emit)
-  local documents = M.discover(options.root, options.tests)
-  if #documents == 0 then
+  local discovered = M.discover(options.root, options.tests)
+  if options.filter then
+    discovered = M.filter(discovered, options.filter)
+  end
+  local documents = shard.filter(discovered, options.shard)
+  local first_shard = shard.is_first(options.shard)
+  if #documents == 0 and not first_shard then
+    return
+  end
+  if #discovered == 0 then
     emit({
       id = 'render/discover',
       layer = 'render',
@@ -1022,7 +1099,7 @@ function M.run(options, descriptors, emit)
   end
 
   -- Inspected after staging, so the project is in the state the renders see.
-  local config_case = M.project_check(options.tests)
+  local config_case = first_shard and not options.filter and M.project_check(options.tests)
   if config_case then
     emit(config_case)
   end
