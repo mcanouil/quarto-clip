@@ -1,0 +1,18 @@
+---
+title: "Strict on one clip"
+_quarto:
+  tests:
+    html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<figcaption>A clip that is kept\.</figcaption>'
+        - - 'A clip that is left out\.'
+---
+
+## A clip with a warning
+
+{{< clip src=../fixtures/ok.mp4 figcaption="A clip that is kept." >}}
+
+## The same clip, strict
+
+{{< clip src=../fixtures/ok.mp4 strict=true figcaption="A clip that is left out." >}}

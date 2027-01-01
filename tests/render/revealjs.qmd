@@ -9,8 +9,8 @@ _quarto:
     revealjs:
       noErrors: true
       ensureFileRegexMatches:
-        - - '<video class="clip-video" data-clip="?"? data-clip-autoplay="?"? controls="?"? playsinline="?"? muted="?"? poster="\.\./fixtures/ok\.png"'
-          - '<video class="clip-video" data-clip="?"? controls="?"? playsinline="?"? poster="\.\./fixtures/ok\.png"'
+        - - '<video class="clip-video" data-clip(="")? data-clip-autoplay(="")? controls(="")? playsinline(="")? muted(="")? poster="\.\./fixtures/ok\.png"'
+          - '<video class="clip-video" data-clip(="")? controls(="")? playsinline(="")? poster="\.\./fixtures/ok\.png"'
           - 'clip\.js'
         - - '<video[^>]*\sautoplay'
           - 'data-autoplay'

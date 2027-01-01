@@ -7,6 +7,7 @@ _quarto:
   tests:
     run:
       extension-test:
+        q2: "q2 does not embed resources with embed-resources, also without this extension"
         description: "With embed-resources, the clip, its cover image and its tracks are data URIs in the page, and the start time is kept for the script."
     html:
       noErrors: true

@@ -1,0 +1,21 @@
+---
+title: "Strict for the document"
+extensions:
+  clip:
+    strict: true
+_quarto:
+  tests:
+    html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<figcaption>A clip that opts out of strict\.</figcaption>'
+        - - 'A clip that is left out\.'
+---
+
+## A clip with a warning
+
+{{< clip src=../fixtures/ok.mp4 figcaption="A clip that is left out." >}}
+
+## A clip that opts out
+
+{{< clip src=../fixtures/ok.mp4 strict=false figcaption="A clip that opts out of strict." >}}

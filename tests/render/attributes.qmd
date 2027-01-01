@@ -1,0 +1,24 @@
+---
+title: "Clip playback and size attributes"
+_quarto:
+  tests:
+    html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<video class="clip-video" data-clip(="")? data-clip-autoplay(="")? controls(="")? playsinline(="")? muted(="")? preload="auto"'
+          - '<video class="clip-video" data-clip(="")? controls(="")? playsinline(="")? muted(="")? loop(="")?'
+          - '<video class="clip-video" data-clip(="")? controls(="")? playsinline(="")? muted(="")? preload="none" poster="\.\./fixtures/ok\.png" aria-label="[^"]*" aria-describedby="[^"]*" width="320" style="height: 50%;">'
+        - []
+---
+
+## A clip that starts on its own
+
+{{< clip src=../fixtures/ok.mp4 autoplay=true preload=auto >}}
+
+## A clip that loops
+
+{{< clip src=../fixtures/ok.mp4 loop=true >}}
+
+## A muted clip with a size
+
+{{< clip src=../fixtures/ok.mp4 muted=true controls=false preload=none poster=../fixtures/ok.png width="320" height="50%" >}}

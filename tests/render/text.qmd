@@ -1,0 +1,24 @@
+---
+title: "Clip description, transcript and text tracks"
+lang: de
+_quarto:
+  tests:
+    html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<summary>Beschreibung</summary>\s*<div id="clip-1-description">\s*<p>The &lt;b&gt; square of the page\.</p>'
+          - '<summary>Transkript</summary>'
+          - 'A <em>written</em> transcript\.'
+          - '<track kind="descriptions" src="\.\./fixtures/ok\.vtt" srclang="de" label="Deutsch">'
+          - '<track kind="chapters" src="\.\./fixtures/ok\.fr\.vtt" srclang="fr" label="Français">'
+          - '<p>A blue square stays still for one second\.</p>'
+        - - 'Nothing moves\.'
+---
+
+## A clip with its own text
+
+{{< clip muted src=../fixtures/ok.mp4 description="The <b> square of the page." transcript="A *written* transcript." descriptions=../fixtures/ok.vtt chapters=../fixtures/ok.fr.vtt >}}
+
+## A clip with a transcript file
+
+{{< clip muted src=../fixtures/ok.mp4 description="Second." transcript=../fixtures/ok.txt >}}
